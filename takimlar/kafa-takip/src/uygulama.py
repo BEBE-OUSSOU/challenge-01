@@ -30,20 +30,22 @@ KIRMIZI, BEYAZ, YESIL, SARI, SIYAH = (0, 0, 255), (255, 255, 255), (0, 200, 0), 
 
 
 def nisangah_ciz(kare, x, y, r):
-    """Nişangâh: halka, ortası boş dört çizgi ve hedefte kırmızı nokta. Her öğe önce beyaz bir
-    kenarla çizilir; böylece karanlık ya da açık arka planda da görünür."""
-    x, y, r = int(round(x)), int(round(y)), max(18, int(r))
-    k = max(2, r // 14)                       # çizgi kalınlığı
-    bosluk, tasma = int(r * 0.35), int(r * 0.25)
-    cizgiler = [((x - r - tasma, y), (x - bosluk, y)), ((x + bosluk, y), (x + r + tasma, y)),
-                ((x, y - r - tasma), (x, y - bosluk)), ((x, y + bosluk), (x, y + r + tasma))]
-    for renk, ek in ((BEYAZ, 2), (SIYAH, 0)):
-        cv2.circle(kare, (x, y), r, renk, k + ek, cv2.LINE_AA)
-        for a, b in cizgiler:
-            cv2.line(kare, a, b, renk, k + ek, cv2.LINE_AA)
-    nokta = max(3, r // 7)
-    cv2.circle(kare, (x, y), nokta + 2, BEYAZ, -1, cv2.LINE_AA)
-    cv2.circle(kare, (x, y), nokta, KIRMIZI, -1, cv2.LINE_AA)
+    """Küçük nişangâh: ince halka, ortası boş dört kısa çizgi ve hedefte parlayan kırmızı nokta.
+    Çizgiler ince bir koyu kenarla çizilir; açık ve koyu arka planda da seçilir."""
+    x, y, r = int(round(x)), int(round(y)), max(9, int(r))
+    ic, dis = max(3, int(r * 0.45)), int(r * 1.45)          # çizgilerin iç ve dış ucu
+    cizgiler = [((x - dis, y), (x - ic, y)), ((x + ic, y), (x + dis, y)),
+                ((x, y - dis), (x, y - ic)), ((x, y + ic), (x, y + dis))]
+    for renk, kalinlik in ((SIYAH, 3), (BEYAZ, 1)):          # koyu kenar, üstüne ince açık çizgi
+        cv2.circle(kare, (x, y), r, renk, kalinlik, cv2.LINE_AA)
+        for p1, p2 in cizgiler:
+            cv2.line(kare, p1, p2, renk, kalinlik, cv2.LINE_AA)
+    # parlama: yarı saydam kırmızı hale + parlak çekirdek
+    hale = kare.copy()
+    cv2.circle(hale, (x, y), max(4, r // 3), KIRMIZI, -1, cv2.LINE_AA)
+    cv2.addWeighted(hale, 0.35, kare, 0.65, 0, kare)
+    cv2.circle(kare, (x, y), max(2, r // 6), KIRMIZI, -1, cv2.LINE_AA)
+    cv2.circle(kare, (x, y), 1, (200, 200, 255), -1, cv2.LINE_AA)
 
 
 def arti_ciz(kare, x, y, boyut, renk, kalinlik=2):
@@ -145,7 +147,7 @@ def main():
                     for q in sonuc.noktalar[::3, :2]:
                         cv2.circle(kare, (int(q[0]), int(q[1])), 1, YESIL, -1)
                 yuz_genisligi = (sonuc.kutu[2] - sonuc.kutu[0]) if sonuc.kutu is not None else w / 8
-                nisangah_ciz(kare, yumusak[0], yumusak[1], 0.45 * yuz_genisligi)
+                nisangah_ciz(kare, yumusak[0], yumusak[1], 0.16 * yuz_genisligi)
             else:
                 yumusak = None
                 if seri:
