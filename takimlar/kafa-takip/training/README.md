@@ -12,6 +12,6 @@ Bu projede model **eğitilmedi**; Google MediaPipe'ın önceden eğitilmiş yüz
 
 ```bash
 bash training/modelleri_hazirla.sh
-python training/test_seti_etiketle.py --kaynak ~/sfhq_secilenler --hedef test-seti
+python training/test_seti_etiketle.py --kaynak ~/sfhq_secilenler --hedef test-seti --sayi 80
 python training/tidl_derle.py --kalibrasyon ~/kalibrasyon_yuzleri   # TI araçları kurulu olmalı
 ```

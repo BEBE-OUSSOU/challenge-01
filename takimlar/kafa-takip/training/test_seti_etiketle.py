@@ -3,15 +3,18 @@
 
 1) Görüntüleri test seti adlandırma kuralına göre kopyalar (ornek_001.jpg ...), en uzun kenarı
    1280 piksele indirir ve EXIF/konum bilgisini atar (görüntü yeniden kodlanır).
-2) Her görüntüde, her kafa için:
+2) Her görüntüde:
      - fareyle kafanın tamamını içine alan kutuyu çizin (saçın üstünden çeneye, kulaktan kulağa),
-     - sonra kafa tepesinin ön üst noktasına tıklayın.
-   Tuşlar: n / boşluk = kaydet ve sonraki, u = son kafayı geri al, s = görüntüyü atla (sil),
+     - sonra kafa tepesinin ön üst noktasına tıklayın: kaydedilir ve sonraki görüntü açılır.
+   Tuşlar: u = kutuyu/son kafayı geri al, b = önceki görüntüye dön (yeniden etiketle),
+           s = görüntüyü atla (kafanın üstü kesikse; test setinden silinir),
            q = çık (kaydedilenler kalır; tekrar çalıştırınca kaldığı yerden devam eder).
+   --cok-kafa ile birden çok kafalı görüntülerde otomatik geçiş kapanır; n / boşluk ile kaydedilir.
+   --sayi 80 ile 80 görüntü etiketlenince durur; etiketlenmeyen görüntüleri kendiniz silin.
 Etiket satırı: "0 cx cy w h tx ty" (hepsi 0..1). Yüzü olmayan görüntü boş etiketle kaydedilir.
 
 Kullanım (takım klasöründen):
-  python training/test_seti_etiketle.py --kaynak <ham görüntüler> --hedef test-seti
+  python training/test_seti_etiketle.py --kaynak <ham görüntüler> --hedef test-seti --sayi 80
 """
 from __future__ import annotations
 
@@ -78,43 +81,82 @@ class Etiketleyici:
             cv2.rectangle(g, self.bas, self.imlec, (0, 255, 255), 1)
         if self.kutu:
             cv2.rectangle(g, self.kutu[:2], self.kutu[2:], (0, 255, 255), 2)
-        ipucu = "kafa tepesine tiklayin" if self.kutu else "kafa kutusunu cizin | n: kaydet  u: geri  s: atla  q: cik"
+        ipucu = ("kafa tepesine tiklayin  (u: kutuyu sil)" if self.kutu
+                 else "kafa kutusunu cizin | s: atla  b: onceki  q: cik")
         cv2.putText(g, ipucu, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
         return g
 
 
-def etiketle(hedef: Path) -> None:
-    goruntuler = sorted((hedef / "goruntuler").glob("*.jpg"))
+def _kaydet(etiket: Path, kafalar, w: int, h: int) -> None:
+    satirlar = [f"0 {(x0 + x1) / 2 / w:.5f} {(y0 + y1) / 2 / h:.5f} {(x1 - x0) / w:.5f} "
+                f"{(y1 - y0) / h:.5f} {tx / w:.5f} {ty / h:.5f}"
+                for x0, y0, x1, y1, tx, ty in kafalar]
+    etiket.write_text("".join(s + "\n" for s in satirlar), encoding="utf-8")
+
+
+def etiketle(hedef: Path, cok_kafa: bool, hedef_sayi: int) -> None:
     pencere = "etiketle"
     cv2.namedWindow(pencere, cv2.WINDOW_NORMAL)
-    for yol in goruntuler:
+    gecmis = []   # bu oturumda etiketlenenler (b ile geri dönmek için)
+    while True:
+        goruntuler = sorted((hedef / "goruntuler").glob("*.jpg"))
+        bitti = [g for g in goruntuler if (hedef / "etiketler" / (g.stem + ".txt")).exists()]
+        if hedef_sayi and len(bitti) >= hedef_sayi:
+            # Hedefe ulaşıldı: etiketsiz kopyaları test setinden çıkar (kaynak klasördekiler durur)
+            for g in goruntuler:
+                if g not in bitti:
+                    g.unlink()
+            print(f"{len(bitti)} görüntü etiketlendi; hedefe ulaşıldı, etiketsiz kopyalar silindi.")
+            break
+        sira = [g for g in goruntuler if g not in bitti]
+        if not sira:
+            print("Tüm görüntüler etiketlendi.")
+            break
+        yol = sira[0]
         etiket = hedef / "etiketler" / (yol.stem + ".txt")
-        if etiket.exists():
-            continue
         g = cv2.imread(str(yol))
         h, w = g.shape[:2]
         e = Etiketleyici(g)
         cv2.setMouseCallback(pencere, e.fare)
-        cv2.setWindowTitle(pencere, yol.name)
+        cv2.setWindowTitle(pencere, f"{yol.name}  ({len(bitti)} etiketli)")
+        cikis = False
         while True:
             cv2.imshow(pencere, e.ciz())
             tus = cv2.waitKey(20) & 0xFF
-            if tus in (ord("n"), ord(" ")):
-                satirlar = [f"0 {(x0 + x1) / 2 / w:.5f} {(y0 + y1) / 2 / h:.5f} {(x1 - x0) / w:.5f} "
-                            f"{(y1 - y0) / h:.5f} {tx / w:.5f} {ty / h:.5f}"
-                            for x0, y0, x1, y1, tx, ty in e.kafalar]
-                etiket.write_text("".join(s + "\n" for s in satirlar), encoding="utf-8")
+            # Tek kafa modu: tepe noktası tıklanınca kaydet ve sonraki görüntüye geç
+            if not cok_kafa and e.kafalar:
+                cv2.imshow(pencere, e.ciz())
+                cv2.waitKey(150)
+                _kaydet(etiket, e.kafalar, w, h)
+                gecmis.append(etiket)
                 break
-            if tus == ord("u") and e.kafalar:
-                e.kafalar.pop()
-            if tus == ord("s"):
+            if tus in (ord("n"), ord(" ")):
+                _kaydet(etiket, e.kafalar, w, h)
+                gecmis.append(etiket)
+                break
+            if tus == ord("u"):
+                if e.kutu is not None:
+                    e.kutu = None
+                elif e.kafalar:
+                    e.kafalar.pop()
+            if tus == ord("b") and gecmis:      # önceki görüntüyü yeniden etiketle
+                gecmis.pop().unlink(missing_ok=True)
+                break
+            if tus == ord("s"):                 # kafanın üstü kesik / uygun değil: test setinden çıkar
                 yol.unlink()
                 break
             if tus == ord("q"):
-                cv2.destroyAllWindows()
-                return
+                cikis = True
+                break
+        if cikis:
+            break
     cv2.destroyAllWindows()
-    print("Etiketleme bitti.")
+    etiketsiz = [g.name for g in (hedef / "goruntuler").glob("*.jpg")
+                 if not (hedef / "etiketler" / (g.stem + ".txt")).exists()]
+    print(f"Etiketli: {len(list((hedef / 'etiketler').glob('*.txt')))}, etiketsiz: {len(etiketsiz)}")
+    if etiketsiz:
+        print("Etiketsiz görüntüler kafasız sayılır. Devam etmek için komutu yeniden çalıştırın "
+              "ya da bu görüntüleri test-seti/goruntuler/ klasöründen silin.")
 
 
 def main():
@@ -122,10 +164,13 @@ def main():
     a.add_argument("--kaynak", type=Path, help="ham görüntüler (verilmezse yalnızca etiketleme yapılır)")
     a.add_argument("--hedef", type=Path, default=Path("test-seti"))
     a.add_argument("--en-uzun", type=int, default=1280)
+    a.add_argument("--cok-kafa", action="store_true",
+                   help="bir görüntüde birden çok kafa varsa: otomatik geçme, n ile kaydet")
+    a.add_argument("--sayi", type=int, default=0, help="bu kadar görüntü etiketlenince dur (0: hepsi)")
     a = a.parse_args()
     if a.kaynak:
         hazirla(a.kaynak, a.hedef, a.en_uzun)
-    etiketle(a.hedef)
+    etiketle(a.hedef, a.cok_kafa, a.sayi)
 
 
 if __name__ == "__main__":
