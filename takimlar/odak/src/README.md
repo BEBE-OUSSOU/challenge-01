@@ -5,6 +5,7 @@ Kart üzerinde çalışan uygulama ve çıkarım kodu. Yalnızca numpy, OpenCV v
 | Dosya | İçerik |
 |---|---|
 | `uygulama.py` | Canlı uygulama: kamera → hedef noktası (alnın üst ortası) → nişangâh → yaw/pitch → Arduino; MJPEG yayını |
+| `hud.py` | Takip HUD'u: AZ/EL şeritleri, takip kapısı, ARAMA/TAKIP/KILIT durumu, güven, tahmini mesafe, FPS, gecikme, hızlandırıcı |
 | `degerlendir.py` | `test-seti/` üzerinde PCK@0.1 ve hız ölçümü, `sonuc.json` yazar (`degerlendir.sh` çağırır) |
 | `kafa_tepesi.py` | Boru hattı: yüz tespiti + yüz ağı + takip + hedef noktası geometrisi |
 | `yuz_tespit.py` | BlazeFace ön işleme, çapa çözümleme, ağırlıklı NMS |

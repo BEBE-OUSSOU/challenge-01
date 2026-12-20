@@ -24,28 +24,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kafa_tepesi import KafaTepesiTakipci  # noqa: E402
+from hud import Hud, nisangah  # noqa: E402
 from kamera import Kamera  # noqa: E402
 
 KIRMIZI, BEYAZ, YESIL, SARI, SIYAH = (0, 0, 255), (255, 255, 255), (0, 200, 0), (0, 255, 255), (0, 0, 0)
-
-
-def nisangah_ciz(kare, x, y, r):
-    """Küçük nişangâh: ince halka, ortası boş dört kısa çizgi ve hedefte parlayan kırmızı nokta.
-    Çizgiler ince bir koyu kenarla çizilir; açık ve koyu arka planda da seçilir."""
-    x, y, r = int(round(x)), int(round(y)), max(9, int(r))
-    ic, dis = max(3, int(r * 0.45)), int(r * 1.45)          # çizgilerin iç ve dış ucu
-    cizgiler = [((x - dis, y), (x - ic, y)), ((x + ic, y), (x + dis, y)),
-                ((x, y - dis), (x, y - ic)), ((x, y + ic), (x, y + dis))]
-    for renk, kalinlik in ((SIYAH, 3), (BEYAZ, 1)):          # koyu kenar, üstüne ince açık çizgi
-        cv2.circle(kare, (x, y), r, renk, kalinlik, cv2.LINE_AA)
-        for p1, p2 in cizgiler:
-            cv2.line(kare, p1, p2, renk, kalinlik, cv2.LINE_AA)
-    # parlama: yarı saydam kırmızı hale + parlak çekirdek
-    hale = kare.copy()
-    cv2.circle(hale, (x, y), max(4, r // 3), KIRMIZI, -1, cv2.LINE_AA)
-    cv2.addWeighted(hale, 0.35, kare, 0.65, 0, kare)
-    cv2.circle(kare, (x, y), max(2, r // 6), KIRMIZI, -1, cv2.LINE_AA)
-    cv2.circle(kare, (x, y), 1, (200, 200, 255), -1, cv2.LINE_AA)
 
 
 def arti_ciz(kare, x, y, boyut, renk, kalinlik=2):
@@ -91,6 +73,7 @@ def arguman_al():
     g = a.add_argument_group("görüntü")
     g.add_argument("--yayin-portu", type=int, default=8080, help="MJPEG yayını portu (0: kapalı)")
     g.add_argument("--goster", action="store_true", help="OpenCV penceresinde göster")
+    g.add_argument("--sade", action="store_true", help="HUD yerine yalnızca nişangâh ve tek satır bilgi")
     g.add_argument("--ag-ciz", action="store_true", help="468 yüz noktasını da çiz")
     g.add_argument("--sure", type=float, default=0, help="bu kadar saniye sonra çık (0: sonsuz)")
     return a.parse_args()
@@ -110,6 +93,11 @@ def main():
     if a.yayin_portu:
         from yayin import MjpegYayin
         yayin = MjpegYayin(a.yayin_portu)
+
+    saglayicilar = {takipci.tespit.model.saglayici, takipci.ag.model.saglayici}
+    hiz = "TIDL" if saglayicilar == {"TIDLExecutionProvider"} else (
+        "TIDL+CPU" if "TIDLExecutionProvider" in saglayicilar else "CPU")
+    hud = None if a.sade else Hud(a.hfov, a.vfov, a.olu_bolge, hiz)
 
     yumusak = None
     no, baslangic = -1, time.monotonic()
@@ -146,8 +134,6 @@ def main():
                 if a.ag_ciz and sonuc.noktalar is not None:
                     for q in sonuc.noktalar[::3, :2]:
                         cv2.circle(kare, (int(q[0]), int(q[1])), 1, YESIL, -1)
-                yuz_genisligi = (sonuc.kutu[2] - sonuc.kutu[0]) if sonuc.kutu is not None else w / 8
-                nisangah_ciz(kare, yumusak[0], yumusak[1], 0.16 * yuz_genisligi)
             else:
                 yumusak = None
                 if seri:
@@ -156,12 +142,18 @@ def main():
             sayac += 1
             if time.monotonic() - fps_t >= 1.0:
                 fps, sayac, fps_t = sayac / (time.monotonic() - fps_t), 0, time.monotonic()
-            arti_ciz(kare, w / 2, h / 2, 8, BEYAZ, 1)
             durum = (f"yaw {yaw:+5.1f}  pitch {pitch:+5.1f}" if yaw is not None else "hedef yok")
-            cv2.putText(kare, f"{durum} | {fps:4.1f} FPS | {sure_ms:4.0f} ms", (8, 22),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, SARI, 2, cv2.LINE_AA)
-            cv2.putText(kare, takipci.saglayicilar, (8, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.45, BEYAZ, 1,
-                        cv2.LINE_AA)
+            if hud:
+                hud.ciz(kare, yumusak, sonuc.kutu, sonuc.skor, yaw, pitch, fps, sure_ms)
+            else:
+                if yumusak is not None:
+                    yuz_genisligi = (sonuc.kutu[2] - sonuc.kutu[0]) if sonuc.kutu is not None else w / 8
+                    nisangah(kare, yumusak[0], yumusak[1], 0.16 * yuz_genisligi)
+                arti_ciz(kare, w / 2, h / 2, 8, BEYAZ, 1)
+                cv2.putText(kare, f"{durum} | {fps:4.1f} FPS | {sure_ms:4.0f} ms", (8, 22),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, SARI, 2, cv2.LINE_AA)
+                cv2.putText(kare, takipci.saglayicilar, (8, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                            BEYAZ, 1, cv2.LINE_AA)
             if yayin:
                 yayin.koy(kare)
             if a.goster:

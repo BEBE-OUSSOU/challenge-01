@@ -52,6 +52,8 @@ python3 src/uygulama.py --kamera http://192.168.4.1:81/stream --hfov 66 --vfov 5
 sudo python3 olcum/calistir.py --takim odak
 ```
 
+Ekranda bir takip HUD'u (`src/hud.py`) gösterilir: üstte AZ (yaw), sağda EL (pitch) şeridi, yüz çevresinde köşe parantezli takip kapısı ve hedefte nişangâh; durum ARAMA (hedef yok), TAKIP (hedef var) ya da KILIT (açı hatası ölü bölgenin içinde) olarak renkle gösterilir. Kenarlarda güven, tahmini mesafe (ortalama 14 cm yüz genişliğinden), kilit süresi, FPS, gecikme ve modellerin hızlandırıcıda mı CPU'da mı çalıştığı canlı olarak yazılır. HUD'un çizimi geliştirme bilgisayarında kare başına yaklaşık 2,5 ms sürer.
+
 Sık kullanılan ayarlar (`python3 src/uygulama.py --help`):
 
 | Seçenek | Anlamı |
@@ -64,6 +66,7 @@ Sık kullanılan ayarlar (`python3 src/uygulama.py --help`):
 | `--ters-yaw`, `--ters-pitch` | Servo ters takılıysa yönü çevirir |
 | `--hizlandirici otomatik/tidl/cpu` | `otomatik`: TIDL dosyaları varsa hızlandırıcı, yoksa CPU |
 | `--goster`, `--ayna` | Ekranlı bilgisayarda pencere aç, görüntüyü aynala |
+| `--sade` | HUD yerine yalnızca nişangâh ve tek satır bilgi |
 
 Aynı kod dizüstü bilgisayarda da çalışır (geliştirme ve deneme için): `pip install onnxruntime opencv-python numpy pyserial` ve ardından `python src/uygulama.py --kamera 0 --goster --ayna --seri COM5`.
 
@@ -107,7 +110,7 @@ FPS ve gecikme, bir görüntü için tüm boru hattını (yüz tespiti + yüz a�
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. Yapılanlar: MediaPipe yüz modellerinin ONNX'e dönüştürülmesi ve TIDL'e uygun hale getirilmesi, MediaPipe çalışma zamanı olmadan numpy/OpenCV ile yeniden yazılan ön/son işleme ve takip, hedef noktası geometrisi ve nişangâh, açı hesabı ve P denetleyicili servo sürüşü, Arduino yazılımı, MJPEG yayını, PCK tabanlı değerlendirme ve test seti etiketleme aracı.
+Proje bu yarışma için geliştirilmiştir. Yapılanlar: MediaPipe yüz modellerinin ONNX'e dönüştürülmesi ve TIDL'e uygun hale getirilmesi, MediaPipe çalışma zamanı olmadan numpy/OpenCV ile yeniden yazılan ön/son işleme ve takip, hedef noktası geometrisi, nişangâh ve takip HUD'u, açı hesabı ve P denetleyicili servo sürüşü, Arduino yazılımı, MJPEG yayını, PCK tabanlı değerlendirme ve test seti etiketleme aracı.
 
 ## Kullanılan yapay zekâ araçları
 
