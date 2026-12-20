@@ -1,0 +1,1 @@
+# Ek sistem paketi gerekmez (OpenCV, numpy ve onnxruntime t3-gem-o1-edgeai ile gelir).

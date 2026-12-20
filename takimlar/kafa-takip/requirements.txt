@@ -1,0 +1,4 @@
+# Kartta ek olarak yalnızca Arduino haberleşmesi için pyserial gerekir.
+# numpy, opencv (cv2) ve onnxruntime (TIDLExecutionProvider ile) referans ortamda (t3-gem-o1-edgeai 11.0)
+# hazır gelir; burada yeniden kurulmazlar, böylece TI'ın hızlandırıcılı onnxruntime sürümü ezilmez.
+pyserial==3.5
