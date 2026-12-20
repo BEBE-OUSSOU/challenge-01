@@ -3,7 +3,6 @@ http://<kart-ip>:8080 adresinden izlenir."""
 from __future__ import annotations
 
 import threading
-import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import cv2
