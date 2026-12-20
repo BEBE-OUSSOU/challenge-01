@@ -16,8 +16,8 @@ Etiket dosyasında her kafa bir satırdır; tüm değerler görüntü genişliğ
 0 0.512 0.430 0.320 0.450 0.530 0.215
 ```
 
-- Kutu, kafanın tamamını içine alır (saçın üstünden çeneye, kulaktan kulağa); yüksekliği metrikte ölçek olarak kullanılır.
-- Tepe noktası, kafatasının ön üst noktasıdır (alnın üstündeki saç çizgisinin biraz yukarısı).
+- Kutu, kafanın tamamını içine alır: kafatasının üstünden çeneye, kulaktan kulağa. Kabarık ya da dik saç kutuya katılmaz (saç biçimi metriği etkilemesin diye); kutunun yüksekliği metrikte ölçek olarak kullanılır.
+- Tepe noktası, kafatasının ön üst noktasıdır: alnın ortası hizasında, saç çizgisinin 2–3 cm kadar yukarısı. Saç değil kafatası işaretlenir.
 - Kafa içermeyen görüntünün etiket dosyası boştur.
 
 **Kaynak:** SFHQ-T2I veri setindeki yapay zekâ ile üretilmiş yüzler (MIT lisansı, https://github.com/SelfishGene/SFHQ-T2I-dataset). Görüntüler gerçek kişilere ait değildir; bu nedenle kişisel veri içermez (şartname md. 8). Kafanın üstü kadrajda olan görüntüler seçildi, en uzun kenar 1280 piksele indirildi ve `training/test_seti_etiketle.py` ile elle etiketlendi. Kullanılan modeller bu görüntülerle eğitilmedi ve takım ince ayar yapmadı.

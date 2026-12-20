@@ -4,8 +4,11 @@
 1) Görüntüleri test seti adlandırma kuralına göre kopyalar (ornek_001.jpg ...), en uzun kenarı
    1280 piksele indirir ve EXIF/konum bilgisini atar (görüntü yeniden kodlanır).
 2) Her görüntüde:
-     - fareyle kafanın tamamını içine alan kutuyu çizin (saçın üstünden çeneye, kulaktan kulağa),
-     - sonra kafa tepesinin ön üst noktasına tıklayın: kaydedilir ve sonraki görüntü açılır.
+     - fareyle kafanın tamamını içine alan kutuyu çizin (kafatasının üstünden çeneye, kulaktan kulağa;
+       kabarık/dik saç kutuya katılmaz),
+     - sonra TEK tıklamayla kafatasının ön üst noktasını işaretleyin (alnın ortası hizasında, saç
+       çizgisinin 2-3 cm yukarısı; saç değil kafatası): kaydedilir ve sonraki görüntü açılır.
+   Kutuyu çizdikten sonraki ilk tıklama tepe noktası sayılır; kutuyu yeniden çizmek için önce u.
    Tuşlar: u = kutuyu/son kafayı geri al, b = önceki görüntüye dön (yeniden etiketle),
            s = görüntüyü atla (kafanın üstü kesikse; test setinden silinir),
            q = çık (kaydedilenler kalır; tekrar çalıştırınca kaldığı yerden devam eder).
