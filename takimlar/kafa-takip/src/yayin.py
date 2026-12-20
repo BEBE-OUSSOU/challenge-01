@@ -8,10 +8,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import cv2
 
-SAYFA = b"""<!doctype html><html><head><meta charset="utf-8"><title>Kafa tepesi takibi</title>
+SAYFA = b"""<!doctype html><html><head><meta charset="utf-8"><title>Kafa takibi</title>
 <style>body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center}
 img{max-width:100%;height:auto}</style></head>
-<body><h3>T3 Gemstone O1 &middot; kafa tepesi takibi</h3><img src="/video"></body></html>"""
+<body><h3>T3 Gemstone O1 &middot; kafa takibi</h3><img src="/video"></body></html>"""
 
 
 class _Isleyici(BaseHTTPRequestHandler):

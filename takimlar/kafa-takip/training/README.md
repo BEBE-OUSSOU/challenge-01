@@ -8,7 +8,7 @@ Bu projede model **eğitilmedi**; Google MediaPipe'ın önceden eğitilmiş yüz
 | `onnx_duzenle.py` | Kanal boyutundaki `Pad` → eşdeğer 1×1 `Conv`; tespit modelinin sondaki `Transpose/Reshape/Concat` katmanlarını keser. |
 | `onnx_dogrula.py` | ONNX ile TFLite çıktılarını rastgele girdilerle karşılaştırır (en büyük fark ~2·10⁻⁴). |
 | `tidl_derle.py` | TI edgeai-tidl-tools (11_00, `SOC=am67a`) ile modelleri TIDL hızlandırıcısı için derler; çıktı `model/tidl/`. Kurulum adımları dosyanın başındadır. |
-| `test_seti_etiketle.py` | Görüntüleri test seti adlarıyla kopyalar (EXIF'siz, en fazla 1280 px) ve kafa kutusu + kafa tepesi noktasını fareyle etiketler. |
+| `test_seti_etiketle.py` | Görüntüleri test seti adlarıyla kopyalar (EXIF'siz, en fazla 1280 px) ve kafa kutusu + hedef noktasını fareyle etiketler. |
 
 ```bash
 bash training/modelleri_hazirla.sh

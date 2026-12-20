@@ -4,9 +4,9 @@ Kart üzerinde çalışan uygulama ve çıkarım kodu. Yalnızca numpy, OpenCV v
 
 | Dosya | İçerik |
 |---|---|
-| `uygulama.py` | Canlı uygulama: kamera → kafa tepesi → artı çizimi → yaw/pitch → Arduino; MJPEG yayını |
+| `uygulama.py` | Canlı uygulama: kamera → hedef noktası (alnın üst ortası) → nişangâh → yaw/pitch → Arduino; MJPEG yayını |
 | `degerlendir.py` | `test-seti/` üzerinde PCK@0.1 ve hız ölçümü, `sonuc.json` yazar (`degerlendir.sh` çağırır) |
-| `kafa_tepesi.py` | Boru hattı: yüz tespiti + yüz ağı + takip + kafa tepesi geometrisi |
+| `kafa_tepesi.py` | Boru hattı: yüz tespiti + yüz ağı + takip + hedef noktası geometrisi |
 | `yuz_tespit.py` | BlazeFace ön işleme, çapa çözümleme, ağırlıklı NMS |
 | `yuz_agi.py` | FaceMesh için döndürülmüş kırpma bölgesi (ROI), afin kırpma, nokta dönüşümü |
 | `cikarim.py` | ONNX Runtime oturumu: TIDL dosyaları varsa `TIDLExecutionProvider`, yoksa CPU |

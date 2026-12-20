@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""test-seti/ üzerinde kafa tepesi tahminini değerlendirir ve sonuc.json yazar.
+"""test-seti/ üzerinde hedef noktası (alnın üst ortası) tahminini değerlendirir ve sonuc.json yazar.
 
 Test seti biçimi (test-seti/README.md):
   goruntuler/<ad>.jpg|png
   etiketler/<ad>.txt   her kafa için bir satır: "0 cx cy w h tx ty"
-                       (YOLO kutusu + kafa tepesi noktası; hepsi görüntü boyutuna bölünmüş, 0..1)
+                       (YOLO kutusu + hedef noktası; hepsi görüntü boyutuna bölünmüş, 0..1)
 
-Ana metrik PCK@0.1: kafa tepesi tahmini, gerçek noktaya kafa kutusu yüksekliğinin %10'undan
+Ana metrik PCK@0.1: hedef noktası tahmini, gerçek noktaya kafa kutusu yüksekliğinin %10'undan
 yakınsa doğru sayılır (insan kafası ~23 cm -> ~2,3 cm). Paydada tüm etiketli kafalar vardır;
 bulunamayan kafa yanlış sayılır. Ek metrikler: PCK@0.05, PCK@0.2, ortalama normalize hata,
 tespit duyarlılığı (recall) ve kesinliği (precision), gecikme.
@@ -67,7 +67,7 @@ def main():
     a.add_argument("--test-seti", type=Path, required=True)
     a.add_argument("--sonuc", type=Path, required=True, help="yazılacak sonuc.json")
     a.add_argument("--menzil", choices=["uzak", "kisa"], default="uzak")
-    a.add_argument("--ofset", type=float, default=0.3)
+    a.add_argument("--ofset", type=float, default=0.0)
     a.add_argument("--hizlandirici", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     a.add_argument("--gorsel", type=int, default=20, help="çizimli örnek görüntü sayısı (0: yok)")
     a = a.parse_args()
@@ -129,7 +129,7 @@ def main():
 
     gecikme = np.array(gecikmeler)
     sonuc = {
-        "metrik_adi": "PCK@0.1 (kafa tepesi)",
+        "metrik_adi": "PCK@0.1 (hedef noktası)",
         "metrik_degeri": round(pck(0.1), 4),
         "fps": round(1000.0 / gecikme.mean(), 2),
         "gecikme_ort_ms": round(float(gecikme.mean()), 2),

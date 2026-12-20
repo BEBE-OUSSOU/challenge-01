@@ -1,11 +1,12 @@
-"""Kafa tepesi noktasını bulan uçtan uca boru hattı (yüz tespiti + yüz ağı + takip).
+"""Hedef noktasını (kafanın ön üstü: alnın üst ortası) bulan uçtan uca boru hattı
+(yüz tespiti + yüz ağı + takip).
 
-Kafa tepesi tahmini (head_tracker.py ile aynı fikir):
-  10. nokta  = alnın üst ortası (saç çizgisi)
+Hedef noktası:
+  10. nokta  = alnın üst ortası, yüzün orta çizgisinde (varsayılan hedef, ofset 0)
   152. nokta = çene ucu
-  Çene -> alın doğrultusu kafanın eksenidir. Bu eksen alnın ötesine yüz uzunluğunun `ofset`
-  katı kadar uzatılır; böylece işaret kafa yana eğilse de kafanın üstünde kalır.
-    ofset 0.0 -> alnın üstü, 0.3 (varsayılan) -> kafatasının ön üstü.
+  Çene -> alın doğrultusu kafanın eksenidir. İstenirse nokta bu eksen boyunca yüz uzunluğunun
+  `ofset` katı kadar kaydırılır (ör. 0.3 -> kafatasının üstü, -0.15 -> alnın ortası); eksen
+  kullanıldığı için nokta kafa yana eğilse de kafanın orta çizgisinde kalır.
 Yüz ağı çalışmazsa (ör. çok küçük yüz) yedek olarak yüz tespitinin göz ve ağız noktaları kullanılır.
 """
 from __future__ import annotations
@@ -25,7 +26,7 @@ ALIN, CENE = 10, 152
 
 @dataclass
 class Sonuc:
-    nokta: np.ndarray | None = None          # (x, y) piksel; kafa tepesi
+    nokta: np.ndarray | None = None          # (x, y) piksel; hedef noktası (alnın üst ortası)
     kaynak: str = "yok"                      # "yuz_agi", "yuz_tespit" ya da "yok"
     skor: float = 0.0
     noktalar: np.ndarray | None = None       # 468x3 yüz ağı noktaları (varsa)
@@ -50,7 +51,7 @@ def tepe_noktasi_tespitten(noktalar_px: np.ndarray, ofset: float) -> np.ndarray:
 
 
 class KafaTepesiTakipci:
-    def __init__(self, ofset: float = 0.3, hizlandirici: str = "otomatik",
+    def __init__(self, ofset: float = 0.0, hizlandirici: str = "otomatik",
                  model_dizini: Path | None = None, takip: bool = True, menzil: str = "uzak",
                  tespit_esigi: float = 0.5):
         d = Path(model_dizini) if model_dizini else model_klasoru()
@@ -70,7 +71,7 @@ class KafaTepesiTakipci:
         self._onceki = None
 
     def isle_hepsi(self, goruntu_bgr: np.ndarray) -> list[Sonuc]:
-        """Takipsiz: görüntüdeki her yüz için kafa tepesi (değerlendirmede kullanılır)."""
+        """Takipsiz: görüntüdeki her yüz için hedef noktası (değerlendirmede kullanılır)."""
         h, w = goruntu_bgr.shape[:2]
         sonuclar = []
         for yuz in self.tespit.tespit(goruntu_bgr):

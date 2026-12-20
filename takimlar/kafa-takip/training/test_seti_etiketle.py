@@ -6,15 +6,15 @@
 2) Her görüntüde:
      - fareyle kafanın tamamını içine alan kutuyu çizin (kafatasının üstünden çeneye, kulaktan kulağa;
        kabarık/dik saç kutuya katılmaz),
-     - sonra TEK tıklamayla kafatasının ön üst noktasını işaretleyin (alnın ortası hizasında, saç
-       çizgisinin 2-3 cm yukarısı; saç değil kafatası): kaydedilir ve sonraki görüntü açılır.
+     - sonra TEK tıklamayla hedef noktasını işaretleyin: alnın üst ortası, yüzün orta çizgisinde,
+       saç çizgisinin hemen altı: kaydedilir ve sonraki görüntü açılır.
    Kutuyu çizdikten sonraki ilk tıklama tepe noktası sayılır; kutuyu yeniden çizmek için önce u.
    Tuşlar: u = kutuyu/son kafayı geri al, b = önceki görüntüye dön (yeniden etiketle),
            s = görüntüyü atla (kafanın üstü kesikse; test setinden silinir),
            q = çık (kaydedilenler kalır; tekrar çalıştırınca kaldığı yerden devam eder).
    --cok-kafa ile birden çok kafalı görüntülerde otomatik geçiş kapanır; n / boşluk ile kaydedilir.
    --sayi 80 ile 80 görüntü etiketlenince durur; etiketlenmeyen görüntüleri kendiniz silin.
-Etiket satırı: "0 cx cy w h tx ty" (hepsi 0..1). Yüzü olmayan görüntü boş etiketle kaydedilir.
+Etiket satırı: "0 cx cy w h tx ty" (kafa kutusu + hedef noktası, hepsi 0..1). Yüzü olmayan görüntü boş etiketle kaydedilir.
 
 Kullanım (takım klasöründen):
   python training/test_seti_etiketle.py --kaynak <ham görüntüler> --hedef test-seti --sayi 80
@@ -84,7 +84,7 @@ class Etiketleyici:
             cv2.rectangle(g, self.bas, self.imlec, (0, 255, 255), 1)
         if self.kutu:
             cv2.rectangle(g, self.kutu[:2], self.kutu[2:], (0, 255, 255), 2)
-        ipucu = ("kafa tepesine tiklayin  (u: kutuyu sil)" if self.kutu
+        ipucu = ("alnin ust ortasina tiklayin  (u: kutuyu sil)" if self.kutu
                  else "kafa kutusunu cizin | s: atla  b: onceki  q: cik")
         cv2.putText(g, ipucu, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
         return g

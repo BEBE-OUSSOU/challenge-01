@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Kafa tepesi takip eden 2 serbestlik dereceli (yaw/pitch) robot: canlı uygulama.
+"""Kafanın ön üstünü (alın) takip eden 2 serbestlik dereceli (yaw/pitch) robot: canlı uygulama.
 
-Kameradan gelen her karede kafa tepesini bulur, üstüne bir artı (+) çizer, noktanın kamera
+Kameradan gelen her karede hedef noktasını (alnın üst ortası) bulur, üstüne bir nişangâh çizer, noktanın kamera
 eksenine göre yaw/pitch açısını hesaplar ve Arduino'ya servo komutu gönderir. Görüntü tarayıcıdan
 (http://<kart-ip>:8080) ya da --goster ile pencerede izlenir.
 
@@ -26,7 +26,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kafa_tepesi import KafaTepesiTakipci  # noqa: E402
 from kamera import Kamera  # noqa: E402
 
-KIRMIZI, BEYAZ, YESIL, SARI = (0, 0, 255), (255, 255, 255), (0, 200, 0), (0, 255, 255)
+KIRMIZI, BEYAZ, YESIL, SARI, SIYAH = (0, 0, 255), (255, 255, 255), (0, 200, 0), (0, 255, 255), (0, 0, 0)
+
+
+def nisangah_ciz(kare, x, y, r):
+    """Nişangâh: halka, ortası boş dört çizgi ve hedefte kırmızı nokta. Her öğe önce beyaz bir
+    kenarla çizilir; böylece karanlık ya da açık arka planda da görünür."""
+    x, y, r = int(round(x)), int(round(y)), max(18, int(r))
+    k = max(2, r // 14)                       # çizgi kalınlığı
+    bosluk, tasma = int(r * 0.35), int(r * 0.25)
+    cizgiler = [((x - r - tasma, y), (x - bosluk, y)), ((x + bosluk, y), (x + r + tasma, y)),
+                ((x, y - r - tasma), (x, y - bosluk)), ((x, y + bosluk), (x, y + r + tasma))]
+    for renk, ek in ((BEYAZ, 2), (SIYAH, 0)):
+        cv2.circle(kare, (x, y), r, renk, k + ek, cv2.LINE_AA)
+        for a, b in cizgiler:
+            cv2.line(kare, a, b, renk, k + ek, cv2.LINE_AA)
+    nokta = max(3, r // 7)
+    cv2.circle(kare, (x, y), nokta + 2, BEYAZ, -1, cv2.LINE_AA)
+    cv2.circle(kare, (x, y), nokta, KIRMIZI, -1, cv2.LINE_AA)
 
 
 def arti_ciz(kare, x, y, boyut, renk, kalinlik=2):
@@ -55,7 +72,8 @@ def arguman_al():
     g = a.add_argument_group("model")
     g.add_argument("--menzil", choices=["uzak", "kisa"], default="uzak",
                    help="uzak: ~5 m'ye kadar (varsayılan), kisa: ~2 m, daha hızlı")
-    g.add_argument("--ofset", type=float, default=0.3, help="alnın ne kadar üstü (yüz uzunluğu oranı)")
+    g.add_argument("--ofset", type=float, default=0.0,
+                   help="hedefi kafa ekseninde kaydır (yüz uzunluğu oranı): 0 alnın üstü, + yukarı, - aşağı")
     g.add_argument("--hizlandirici", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     g = a.add_argument_group("robot")
     g.add_argument("--seri", default=None, help="Arduino seri portu, ör. /dev/ttyACM0 ya da COM5")
@@ -126,7 +144,8 @@ def main():
                 if a.ag_ciz and sonuc.noktalar is not None:
                     for q in sonuc.noktalar[::3, :2]:
                         cv2.circle(kare, (int(q[0]), int(q[1])), 1, YESIL, -1)
-                arti_ciz(kare, yumusak[0], yumusak[1], max(12, w // 40), KIRMIZI, 3)
+                yuz_genisligi = (sonuc.kutu[2] - sonuc.kutu[0]) if sonuc.kutu is not None else w / 8
+                nisangah_ciz(kare, yumusak[0], yumusak[1], 0.45 * yuz_genisligi)
             else:
                 yumusak = None
                 if seri:
@@ -144,7 +163,7 @@ def main():
             if yayin:
                 yayin.koy(kare)
             if a.goster:
-                cv2.imshow("kafa tepesi takibi", kare)
+                cv2.imshow("kafa takibi", kare)
                 if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
                     break
             elif sayac == 0:
